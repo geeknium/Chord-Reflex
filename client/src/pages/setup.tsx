@@ -434,17 +434,16 @@ export default function Setup() {
         </section>
 
         {/* Start Button */}
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-background via-background to-transparent pointer-events-none flex justify-center">
+        <div className="pt-8 pb-12 flex justify-center">
           <button
             onClick={handleStart}
-            className="pointer-events-auto group relative inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground text-lg font-bold rounded-full shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/50 hover:-translate-y-1 transition-all duration-300"
+            className="group relative inline-flex items-center gap-2 px-8 py-4 bg-primary text-primary-foreground text-xl font-bold rounded-full shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/50 hover:-translate-y-1 transition-all duration-300"
           >
             <span className="relative z-10">Start Training</span>
-            <Play className="w-5 h-5 fill-current relative z-10" />
+            <Play className="w-6 h-6 fill-current relative z-10" />
             <div className="absolute inset-0 rounded-full bg-white/20 blur-lg group-hover:blur-xl transition-all opacity-0 group-hover:opacity-100" />
           </button>
         </div>
-
       </div>
     </div>
   );
