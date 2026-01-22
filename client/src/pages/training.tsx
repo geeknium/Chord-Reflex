@@ -18,6 +18,10 @@ export default function Training() {
   const [activeNotes, setActiveNotes] = useState<Set<number>>(new Set());
   const [midiSupported, setMidiSupported] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
+  const [uiScale] = useState(() => {
+    const saved = localStorage.getItem("chord-trainer-ui-scale");
+    return saved ? parseFloat(saved) : 1;
+  });
   
   // Refs for timer
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -160,7 +164,11 @@ export default function Training() {
   const progress = (currentIndex / settings.questionCount) * 100;
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-between p-6 overflow-hidden relative">
+    <div 
+      className="min-h-screen bg-background flex flex-col items-center justify-between p-6 overflow-hidden relative"
+      style={{ fontSize: `${uiScale * 100}%` }}
+    >
+      <div className="w-full h-full absolute inset-0 pointer-events-none" style={{ transform: `scale(${uiScale})`, transformOrigin: 'center center' }} />
       
       {/* Background ambient glow */}
       <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[120px] pointer-events-none" />

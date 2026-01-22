@@ -30,6 +30,16 @@ export default function Setup() {
     return saved ? JSON.parse(saved) : DEFAULT_SETTINGS;
   });
 
+  const [uiScale, setUiScale] = useState(() => {
+    const saved = localStorage.getItem("chord-trainer-ui-scale");
+    return saved ? parseFloat(saved) : 1;
+  });
+
+  const handleUiScaleChange = (val: number) => {
+    setUiScale(val);
+    localStorage.setItem("chord-trainer-ui-scale", val.toString());
+  };
+
   const handleStart = () => {
     // Validate
     if (settings.selectedRoots.length === 0) {
@@ -147,8 +157,11 @@ export default function Setup() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-4 md:p-6 pb-24">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div 
+      className="min-h-screen bg-background text-foreground p-4 md:p-6 pb-24"
+      style={{ fontSize: `${uiScale * 100}%` }}
+    >
+      <div className="max-w-4xl mx-auto space-y-6" style={{ transform: `scale(${uiScale})`, transformOrigin: 'top center' }}>
         
         {/* Header */}
         <header className="text-center space-y-2">
@@ -165,6 +178,19 @@ export default function Setup() {
           <p className="text-muted-foreground text-sm max-w-lg mx-auto">
             Configure your training session. Master your voicings with timed drills.
           </p>
+          <div className="flex flex-col items-center gap-2 max-w-xs mx-auto pt-2">
+            <div className="flex items-center justify-between w-full text-xs font-medium">
+              <span>UI Scale</span>
+              <span className="text-primary">{Math.round(uiScale * 100)}%</span>
+            </div>
+            <MusicSlider 
+              value={[uiScale]} 
+              min={0.5} 
+              max={1.5} 
+              step={0.05} 
+              onValueChange={([val]) => handleUiScaleChange(val)}
+            />
+          </div>
         </header>
 
         {/* Main Config Grid */}
