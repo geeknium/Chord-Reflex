@@ -82,6 +82,70 @@ export default function Setup() {
     setSettings(prev => ({ ...prev, selectedRoots: [] }));
   };
 
+  const PRESETS = [
+    { 
+      id: 1, 
+      label: "Group 1: C F G Maj + D E A Min",
+      roots: ["C", "F", "G", "D", "E", "A"],
+      major: ["C", "F", "G"],
+      minor: ["D", "E", "A"]
+    },
+    { 
+      id: 2, 
+      label: "Group 2: D E A Maj + C F G Min",
+      roots: ["D", "E", "A", "C", "F", "G"],
+      major: ["D", "E", "A"],
+      minor: ["C", "F", "G"]
+    },
+    { 
+      id: 3, 
+      label: "Group 3: C#/Db Eb G#/Ab Maj",
+      roots: ["C#", "D#", "G#"],
+      major: ["C#", "D#", "G#"],
+      minor: []
+    },
+    { 
+      id: 4, 
+      label: "Group 4: C#/Db Eb G#/Ab Min",
+      roots: ["C#", "D#", "G#"],
+      major: [],
+      minor: ["C#", "D#", "G#"]
+    },
+    { 
+      id: 5, 
+      label: "Group 5: Gb B Bb Maj + F# B Bb Min",
+      roots: ["F#", "B", "A#"],
+      major: ["F#", "B", "A#"],
+      minor: ["F#", "B", "A#"]
+    }
+  ];
+
+  const [selectedPresets, setSelectedPresets] = useState<number[]>([]);
+
+  const applyPresets = () => {
+    if (selectedPresets.length === 0) return;
+
+    const allRoots = new Set<string>();
+    let hasMajor = false;
+    let hasMinor = false;
+
+    selectedPresets.forEach(pid => {
+      const preset = PRESETS.find(p => p.id === pid);
+      if (preset) {
+        preset.roots.forEach(r => allRoots.add(r));
+        if (preset.major.length > 0) hasMajor = true;
+        if (preset.minor.length > 0) hasMinor = true;
+      }
+    });
+
+    setSettings(prev => ({
+      ...prev,
+      selectedRoots: Array.from(allRoots),
+      includeMajor: hasMajor,
+      includeMinor: hasMinor
+    }));
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground p-4 md:p-8 pb-32">
       <div className="max-w-4xl mx-auto space-y-12">
@@ -102,6 +166,35 @@ export default function Setup() {
             Configure your training session. Master your voicings with timed drills.
           </p>
         </header>
+
+        {/* Presets Section */}
+        <section className="glass-panel p-6 rounded-3xl">
+          <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
+            <CheckCircle2 className="w-5 h-5 text-primary" /> Training Presets (check any, then click Apply)
+          </h3>
+          <div className="space-y-3 mb-6">
+            {PRESETS.map(preset => (
+              <label key={preset.id} className="flex items-center gap-3 p-3 rounded-xl bg-secondary/30 hover:bg-secondary/50 cursor-pointer transition-colors">
+                <MusicCheckbox 
+                  checked={selectedPresets.includes(preset.id)}
+                  onCheckedChange={(checked) => {
+                    setSelectedPresets(prev => 
+                      checked ? [...prev, preset.id] : prev.filter(id => id !== preset.id)
+                    );
+                  }}
+                />
+                <span className="text-sm font-medium">{preset.label}</span>
+              </label>
+            ))}
+          </div>
+          <button 
+            onClick={applyPresets}
+            disabled={selectedPresets.length === 0}
+            className="w-full py-3 bg-secondary hover:bg-secondary/80 disabled:opacity-50 rounded-xl font-bold transition-all"
+          >
+            Apply Presets
+          </button>
+        </section>
 
         {/* Main Config Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
