@@ -106,3 +106,38 @@ export function checkChord(playedMidi: number[], targetMidi: number[]): boolean 
   if (normalizedPlayed.length !== normalizedTarget.length) return false;
   return normalizedPlayed.every((n, i) => n === normalizedTarget[i]);
 }
+
+export function identifyChord(midiNotes: number[]): string {
+  if (midiNotes.length === 0) return "";
+  
+  const normalized = Array.from(new Set(midiNotes.map(n => n % 12))).sort((a, b) => a - b);
+  
+  // Try each note as root
+  for (let i = 0; i < normalized.length; i++) {
+    const root = normalized[i];
+    const rootName = NOTES.find(n => n.midiOffset === root)?.display || "";
+    
+    // Relative intervals from this root
+    const intervals = normalized.map(n => (n - root + 12) % 12).sort((a, b) => a - b);
+    const intervalStr = intervals.join(',');
+
+    // Triads
+    if (intervalStr === "0,4,7") return `${rootName} Major`;
+    if (intervalStr === "0,3,7") return `${rootName} Minor`;
+    if (intervalStr === "0,3,6") return `${rootName} Diminished`;
+    if (intervalStr === "0,4,8") return `${rootName} Augmented`;
+    
+    // 7ths
+    if (intervalStr === "0,4,7,10") return `${rootName} Dom 7`;
+    if (intervalStr === "0,4,7,11") return `${rootName} Maj 7`;
+    if (intervalStr === "0,3,7,10") return `${rootName} Min 7`;
+    if (intervalStr === "0,3,6,9") return `${rootName} Dim 7`;
+    if (intervalStr === "0,3,6,10") return `${rootName} m7b5`;
+  }
+
+  // Fallback to list of notes if no chord recognized
+  return midiNotes
+    .map(n => NOTES.find(note => note.midiOffset === (n % 12))?.note || "")
+    .filter(Boolean)
+    .join(" ");
+}

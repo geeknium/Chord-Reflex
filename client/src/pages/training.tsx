@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, Pause, X, SkipForward, ArrowRight, Keyboard } from "lucide-react";
-import { generateQuestion, checkChord, type TrainingSettings, type ChordQuestion } from "@/lib/music-logic";
+import { Play, Pause, X, SkipForward, ArrowRight, Keyboard, Music } from "lucide-react";
+import { generateQuestion, checkChord, identifyChord, type TrainingSettings, type ChordQuestion } from "@/lib/music-logic";
 import { cn } from "@/lib/utils";
 import confetti from "canvas-confetti";
 
@@ -186,6 +186,7 @@ export default function Training() {
   const currentQ = questions[currentIndex];
   const prevQ = currentIndex > 0 ? questions[currentIndex - 1] : null;
   const progress = (currentIndex / settings.questionCount) * 100;
+  const identifiedChord = identifyChord(Array.from(activeNotes));
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-between p-6 overflow-hidden relative">
@@ -329,7 +330,18 @@ export default function Training() {
         )}
 
         {/* Manual Controls */}
-        <div className="flex justify-center">
+        <div className="flex flex-col items-center gap-6">
+          {identifiedChord && !isCorrect && (
+            <motion.div 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-center gap-2 px-6 py-2 rounded-full bg-secondary/50 border border-white/10 text-muted-foreground font-medium animate-pulse"
+            >
+              <Music className="w-4 h-4" />
+              <span>Playing: {identifiedChord}</span>
+            </motion.div>
+          )}
+
           <button
             onClick={handleNext}
             className="group flex items-center gap-2 px-8 py-3 bg-foreground text-background text-lg font-bold rounded-full hover:scale-105 active:scale-95 transition-all shadow-xl hover:shadow-2xl hover:shadow-white/20"
