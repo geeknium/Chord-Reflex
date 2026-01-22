@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, Pause, X, SkipForward, ArrowRight } from "lucide-react";
-import { generateQuestion, type TrainingSettings, type ChordQuestion } from "@/lib/music-logic";
+import { Play, Pause, X, SkipForward, ArrowRight, Keyboard } from "lucide-react";
+import { generateQuestion, checkChord, type TrainingSettings, type ChordQuestion } from "@/lib/music-logic";
 import { cn } from "@/lib/utils";
 import confetti from "canvas-confetti";
 
@@ -11,14 +11,18 @@ export default function Training() {
   
   // State
   const [settings, setSettings] = useState<TrainingSettings | null>(null);
-  const [questions, setQuestions] = useState<ChordQuestion[][]>([]); // Array of arrays (for multiple chords view)
+  const [questions, setQuestions] = useState<ChordQuestion[][]>([]); 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [timeLeft, setTimeLeft] = useState(0);
+  const [activeNotes, setActiveNotes] = useState<Set<number>>(new Set());
+  const [midiSupported, setMidiSupported] = useState(false);
+  const [isCorrect, setIsCorrect] = useState(false);
   
   // Refs for timer
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const startTimeRef = useRef<number>(Date.now());
+  const activeNotesRef = useRef<Set<number>>(new Set());
 
   // Load settings on mount
   useEffect(() => {
@@ -30,13 +34,54 @@ export default function Training() {
     const parsed: TrainingSettings = JSON.parse(saved);
     setSettings(parsed);
     
-    // Generate all questions upfront
     const newQuestions = Array.from({ length: parsed.questionCount }).map(() => 
       generateQuestion(parsed)
     );
     setQuestions(newQuestions);
     setTimeLeft(parsed.durationSeconds * 1000);
+
+    // Setup MIDI
+    if (navigator.requestMIDIAccess) {
+      navigator.requestMIDIAccess().then(access => {
+        setMidiSupported(true);
+        const onMidiMessage = (message: any) => {
+          const [status, note, velocity] = message.data;
+          const type = status & 0xf0;
+          
+          if (type === 144 && velocity > 0) { // Note ON
+            activeNotesRef.current.add(note);
+          } else if (type === 128 || (type === 144 && velocity === 0)) { // Note OFF
+            activeNotesRef.current.delete(note);
+          }
+          setActiveNotes(new Set(activeNotesRef.current));
+        };
+
+        access.inputs.forEach(input => {
+          input.onmidimessage = onMidiMessage;
+        });
+      });
+    }
   }, [setLocation]);
+
+  // Check for correct chord
+  useEffect(() => {
+    if (!questions[currentIndex]) return;
+    
+    const currentQ = questions[currentIndex];
+    // For multiple chords, we only check if the user plays ALL required notes
+    // In this simplified logic, we check against the first chord if there are multiple
+    const targetMidi = currentQ[0].midiNotes;
+    const correct = checkChord(Array.from(activeNotes), targetMidi);
+    
+    if (correct && !isCorrect) {
+      setIsCorrect(true);
+      // Optional: auto-advance or just visual feedback
+      setTimeout(() => {
+        handleNext();
+        setIsCorrect(false);
+      }, 500);
+    }
+  }, [activeNotes, currentIndex, questions]);
 
   // Timer logic
   useEffect(() => {
@@ -72,6 +117,7 @@ export default function Training() {
       setCurrentIndex(prev => prev + 1);
       setTimeLeft(settings.durationSeconds * 1000);
       startTimeRef.current = Date.now();
+      setIsCorrect(false);
     }
   };
 
@@ -139,6 +185,16 @@ export default function Training() {
         >
           {isPaused ? <Play className="w-6 h-6 fill-current" /> : <Pause className="w-6 h-6 fill-current" />}
         </button>
+
+        {midiSupported && (
+          <div className={cn(
+            "flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-mono transition-all",
+            activeNotes.size > 0 ? "border-primary text-primary bg-primary/10" : "border-white/10 text-muted-foreground"
+          )}>
+            <Keyboard className="w-4 h-4" />
+            <span>{activeNotes.size > 0 ? "MIDI ACTIVE" : "MIDI READY"}</span>
+          </div>
+        )}
       </div>
 
       {/* Main Content Area */}
@@ -156,7 +212,7 @@ export default function Training() {
             >
               {prevQ.map((chord, idx) => (
                 <span key={idx} className="flex gap-2">
-                  {chord.notes[0]} {chord.type} <span className="text-sm opacity-50">{chord.inversion}</span>
+                  {chord.displayNotes[0]} {chord.type} <span className="text-sm opacity-50">{chord.inversion}</span>
                 </span>
               ))}
             </motion.div>
@@ -168,7 +224,12 @@ export default function Training() {
           <motion.div
             key={currentIndex}
             initial={{ opacity: 0, scale: 0.9, filter: "blur(10px)" }}
-            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            animate={{ 
+              opacity: 1, 
+              scale: 1, 
+              filter: "blur(0px)",
+              color: isCorrect ? "rgb(34, 211, 238)" : "rgb(255, 255, 255)"
+            }}
             exit={{ opacity: 0, scale: 1.1, filter: "blur(10px)" }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
             className={cn(
@@ -179,15 +240,18 @@ export default function Training() {
             {currentQ.map((chord, idx) => (
               <div key={idx} className="flex flex-col items-center gap-4">
                  {/* Chord Name */}
-                <h2 className="text-[5rem] md:text-[8rem] lg:text-[10rem] font-black leading-none tracking-tighter text-glow select-none">
-                  {chord.notes[0]}
+                <h2 className="text-[5rem] md:text-[8rem] lg:text-[10rem] font-black leading-none tracking-tighter text-glow select-none transition-colors">
+                  {chord.displayNotes[0]}
                   <span className="text-[0.4em] tracking-normal ml-2 font-medium text-primary uppercase">
                     {chord.type}
                   </span>
                 </h2>
                 
                 {/* Inversion Badge */}
-                <div className="px-6 py-2 rounded-full bg-white/5 border border-white/10 text-xl md:text-2xl font-medium text-muted-foreground">
+                <div className={cn(
+                  "px-6 py-2 rounded-full border text-xl md:text-2xl font-medium transition-all",
+                  isCorrect ? "bg-cyan-500/10 border-cyan-500 text-cyan-400" : "bg-white/5 border-white/10 text-muted-foreground"
+                )}>
                   {chord.inversion}
                 </div>
               </div>

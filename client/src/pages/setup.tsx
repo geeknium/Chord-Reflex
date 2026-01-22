@@ -167,35 +167,6 @@ export default function Setup() {
           </p>
         </header>
 
-        {/* Presets Section */}
-        <section className="glass-panel p-6 rounded-3xl">
-          <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-primary" /> Training Presets (check any, then click Apply)
-          </h3>
-          <div className="space-y-3 mb-6">
-            {PRESETS.map(preset => (
-              <label key={preset.id} className="flex items-center gap-3 p-3 rounded-xl bg-secondary/30 hover:bg-secondary/50 cursor-pointer transition-colors">
-                <MusicCheckbox 
-                  checked={selectedPresets.includes(preset.id)}
-                  onCheckedChange={(checked) => {
-                    setSelectedPresets(prev => 
-                      checked ? [...prev, preset.id] : prev.filter(id => id !== preset.id)
-                    );
-                  }}
-                />
-                <span className="text-sm font-medium">{preset.label}</span>
-              </label>
-            ))}
-          </div>
-          <button 
-            onClick={applyPresets}
-            disabled={selectedPresets.length === 0}
-            className="w-full py-3 bg-secondary hover:bg-secondary/80 disabled:opacity-50 rounded-xl font-bold transition-all"
-          >
-            Apply Presets
-          </button>
-        </section>
-
         {/* Main Config Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           
@@ -367,6 +338,35 @@ export default function Setup() {
             </section>
           </div>
         </div>
+
+        {/* Presets Section */}
+        <section className="glass-panel p-6 rounded-3xl">
+          <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
+            <CheckCircle2 className="w-5 h-5 text-primary" /> Training Presets (check any, then click Apply)
+          </h3>
+          <div className="space-y-3 mb-6">
+            {PRESETS.map(preset => (
+              <label key={preset.id} className="flex items-center gap-3 p-3 rounded-xl bg-secondary/30 hover:bg-secondary/50 cursor-pointer transition-colors">
+                <MusicCheckbox 
+                  checked={selectedPresets.includes(preset.id)}
+                  onCheckedChange={(checked) => {
+                    setSelectedPresets(prev => 
+                      checked ? [...prev, preset.id] : prev.filter(id => id !== preset.id)
+                    );
+                  }}
+                />
+                <span className="text-sm font-medium">{preset.label}</span>
+              </label>
+            ))}
+          </div>
+          <button 
+            onClick={applyPresets}
+            disabled={selectedPresets.length === 0}
+            className="w-full py-3 bg-secondary hover:bg-secondary/80 disabled:opacity-50 rounded-xl font-bold transition-all"
+          >
+            Apply Presets
+          </button>
+        </section>
 
         {/* Start Button */}
         <div className="fixed bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-background via-background to-transparent pointer-events-none flex justify-center">
