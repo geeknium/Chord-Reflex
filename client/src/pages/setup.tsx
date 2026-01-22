@@ -158,10 +158,15 @@ export default function Setup() {
 
   return (
     <div 
-      className="min-h-screen bg-background text-foreground p-4 md:p-6 pb-24"
+      className="min-h-screen bg-background text-foreground p-4 md:p-6 pb-32 overflow-y-auto overflow-x-hidden"
       style={{ fontSize: `${uiScale * 100}%` }}
     >
-      <div className="max-w-4xl mx-auto space-y-6" style={{ transform: `scale(${uiScale})`, transformOrigin: 'top center' }}>
+      <div 
+        className="max-w-4xl mx-auto space-y-6" 
+        style={{ 
+          zoom: uiScale
+        }}
+      >
         
         {/* Header */}
         <header className="text-center space-y-2">
