@@ -19,14 +19,18 @@ export default function Training() {
   const [midiSupported, setMidiSupported] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const [currentChordIndex, setCurrentChordIndex] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
+  const [totalChordsPlayed, setTotalChordsPlayed] = useState(0);
   
   // Refs for timer
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const startTimeRef = useRef<number>(Date.now());
+  const sessionStartTimeRef = useRef<number>(Date.now());
   const activeNotesRef = useRef<Set<number>>(new Set());
 
   // Load settings on mount
   useEffect(() => {
+    sessionStartTimeRef.current = Date.now();
     const saved = localStorage.getItem("chord-trainer-settings");
     if (!saved) {
       setLocation("/");
@@ -70,20 +74,28 @@ export default function Training() {
     
     const currentQ = questions[currentIndex];
     const targetMidi = currentQ[currentChordIndex].midiNotes;
-    const correct = checkChord(Array.from(activeNotes), targetMidi);
     
-    if (correct && !isCorrect) {
-      setIsCorrect(true);
-      
-      setTimeout(() => {
-        if (currentChordIndex < currentQ.length - 1) {
-          setCurrentChordIndex(prev => prev + 1);
-          setIsCorrect(false);
-        } else {
-          handleNext();
-          setIsCorrect(false);
-        }
-      }, 500);
+    // Simple mistake detection: if user is playing notes but they aren't correct
+    if (activeNotes.size >= targetMidi.length) {
+      const correct = checkChord(Array.from(activeNotes), targetMidi);
+      if (correct && !isCorrect) {
+        setIsCorrect(true);
+        setTotalChordsPlayed(prev => prev + 1);
+        
+        setTimeout(() => {
+          if (currentChordIndex < currentQ.length - 1) {
+            setCurrentChordIndex(prev => prev + 1);
+            setIsCorrect(false);
+          } else {
+            handleNext();
+            setIsCorrect(false);
+          }
+        }, 500);
+      } else if (!correct && !isCorrect) {
+        // Only count a mistake if they aren't playing the correct chord
+        // and have enough notes down to suggest an attempt
+        setMistakes(prev => prev + 1);
+      }
     }
   }, [activeNotes, currentIndex, questions, currentChordIndex]);
 
@@ -127,6 +139,17 @@ export default function Training() {
   };
 
   const finishSession = () => {
+    const sessionTime = Math.floor((Date.now() - sessionStartTimeRef.current) / 1000);
+    const totalPossibleChords = questions.reduce((acc, q) => acc + q.length, 0);
+    
+    // Store stats for summary
+    localStorage.setItem("chord-trainer-last-session", JSON.stringify({
+      time: sessionTime,
+      mistakes: mistakes,
+      totalChords: totalPossibleChords,
+      accuracy: Math.max(0, Math.round(((totalPossibleChords) / (totalPossibleChords + mistakes)) * 100))
+    }));
+
     confetti({
       particleCount: 100,
       spread: 70,

@@ -10,6 +10,8 @@ export default function Summary() {
 
   // Retrieve stats from storage
   const settingsStr = localStorage.getItem("chord-trainer-settings");
+  const lastSessionStr = localStorage.getItem("chord-trainer-last-session");
+  const lastSession = lastSessionStr ? JSON.parse(lastSessionStr) : null;
   
   useEffect(() => {
     if (settingsStr) {
@@ -17,7 +19,7 @@ export default function Summary() {
       // Save session to backend
       createSession.mutate({
         totalQuestions: settings.questionCount,
-        durationSeconds: settings.isManualSkip ? null : settings.durationSeconds,
+        durationSeconds: lastSession?.time || (settings.isManualSkip ? null : settings.durationSeconds),
         isManualSkip: settings.isManualSkip,
         chordCount: settings.chordCount || 1,
       });
@@ -27,12 +29,18 @@ export default function Summary() {
   if (!settingsStr) return null;
   const settings = JSON.parse(settingsStr);
 
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6">
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="max-w-md w-full text-center space-y-10"
+        className="max-w-xl w-full text-center space-y-10"
       >
         <div className="inline-flex items-center justify-center p-6 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 shadow-2xl shadow-orange-500/20 mb-4">
           <Trophy className="w-16 h-16 text-white" />
@@ -43,18 +51,26 @@ export default function Summary() {
             Session Complete!
           </h1>
           <p className="text-xl text-muted-foreground">
-            Great work staying on rhythm.
+            {lastSession?.accuracy >= 90 ? "Excellent accuracy!" : "Great work staying on rhythm."}
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div className="bg-card/50 border border-white/5 p-6 rounded-2xl">
-            <div className="text-muted-foreground text-sm uppercase tracking-wider mb-1">Chords</div>
-            <div className="text-3xl font-bold font-display">{settings.questionCount}</div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="bg-card/50 border border-white/5 p-4 rounded-2xl">
+            <div className="text-muted-foreground text-[10px] uppercase tracking-wider mb-1">Time</div>
+            <div className="text-2xl font-bold font-display">{lastSession ? formatTime(lastSession.time) : "--"}</div>
           </div>
-          <div className="bg-card/50 border border-white/5 p-6 rounded-2xl">
-            <div className="text-muted-foreground text-sm uppercase tracking-wider mb-1">Mode</div>
-            <div className="text-3xl font-bold font-display">{settings.isManualSkip ? "Manual" : `${settings.durationSeconds}s`}</div>
+          <div className="bg-card/50 border border-white/5 p-4 rounded-2xl">
+            <div className="text-muted-foreground text-[10px] uppercase tracking-wider mb-1">Accuracy</div>
+            <div className="text-2xl font-bold font-display text-primary">{lastSession ? `${lastSession.accuracy}%` : "--"}</div>
+          </div>
+          <div className="bg-card/50 border border-white/5 p-4 rounded-2xl">
+            <div className="text-muted-foreground text-[10px] uppercase tracking-wider mb-1">Chords</div>
+            <div className="text-2xl font-bold font-display">{lastSession ? lastSession.totalChords : settings.questionCount}</div>
+          </div>
+          <div className="bg-card/50 border border-white/5 p-4 rounded-2xl">
+            <div className="text-muted-foreground text-[10px] uppercase tracking-wider mb-1">Mistakes</div>
+            <div className="text-2xl font-bold font-display text-destructive">{lastSession ? lastSession.mistakes : "0"}</div>
           </div>
         </div>
 
