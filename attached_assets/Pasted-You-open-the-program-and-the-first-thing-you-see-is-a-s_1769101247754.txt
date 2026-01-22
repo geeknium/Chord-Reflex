@@ -1,0 +1,21 @@
+You open the program and the first thing you see is a setup screen. On that screen, you choose which chords you want to practice. For every root note (A, A#/Bb, B, C, C#/Db, etc.) you can separately enable major and minor. Sharp notes are always shown with their flat names too, like C#/Db, so there’s no ambiguity.
+
+You also choose which inversions you want the program to ask for: root position, first, second, and third inversion. The program will only ever use the chords and inversions you selected.
+
+Then you decide how the practice flows:
+
+How many questions the session will have (default is 25)
+
+How long each question stays on screen (default is 8 seconds)
+
+Or, if you prefer, you can turn on manual skip, which disables the timer and lets you move to the next question yourself with a button
+
+There’s also an option called “multiple chords”. By default it’s set to 1, meaning each question shows one chord. If you set it to 2 or 3, each question will show that many different chords at the same time (side by side). Even then, it still counts as a single question.
+
+When you press Start, the menu disappears and the training begins. The program starts showing random chords based on your selections, each with a random allowed inversion. At the top, it shows a question counter like “3 / 25”, so you always know where you are in the session. The current chord (or chords) is displayed clearly, and underneath it you can see the previous question for reference.
+
+If you’re using the timer, there’s a visible countdown showing how many seconds are left before the next question appears. You can pause the session at any time, which freezes the countdown, or go straight back to the main menu. If manual skip is enabled, you instead get a Skip button to move forward whenever you want.
+
+Once the program reaches the last question, it shows “Training Done” and sends you back to the menu, ready for another session.
+
+In short: it’s a configurable, no-input chord inversion drill tool that tells you what to play, in which inversion, how fast, and how many at once, without caring whether you actually play it correctly.
