@@ -22,9 +22,11 @@ export const INVERSIONS = [
   { id: '3rd', label: '3rd Inversion' },
 ];
 
+export type ChordType = 'Major' | 'Minor' | 'Dominant 7th' | 'Major 7th' | 'Minor 7th' | 'Diminished' | 'Augmented';
+
 export interface ChordQuestion {
   root: string;
-  type: 'Major' | 'Minor';
+  type: ChordType;
   inversion: string;
   displayNotes: string[];
   midiNotes: number[]; // relative to root
@@ -32,8 +34,7 @@ export interface ChordQuestion {
 
 export interface TrainingSettings {
   selectedRoots: string[]; // ['C', 'C#', ...]
-  includeMajor: boolean;
-  includeMinor: boolean;
+  chordTypes: ChordType[]; // ['Major', 'Minor', ...]
   inversions: string[]; // ['root', '1st', ...]
   questionCount: number;
   durationSeconds: number;
@@ -41,17 +42,28 @@ export interface TrainingSettings {
   chordCount: number; // 1, 2, or 3
 }
 
-export function getChordMidiNotes(rootNote: string, type: 'Major' | 'Minor', inversion: string): number[] {
+export function getChordMidiNotes(rootNote: string, type: ChordType, inversion: string): number[] {
   const noteObj = NOTES.find(n => n.note === rootNote)!;
-  let intervals = type === 'Major' ? [0, 4, 7] : [0, 3, 7];
+  let intervals: number[] = [0, 4, 7];
   
-  // Basic triad
+  switch (type) {
+    case 'Major': intervals = [0, 4, 7]; break;
+    case 'Minor': intervals = [0, 3, 7]; break;
+    case 'Dominant 7th': intervals = [0, 4, 7, 10]; break;
+    case 'Major 7th': intervals = [0, 4, 7, 11]; break;
+    case 'Minor 7th': intervals = [0, 3, 7, 10]; break;
+    case 'Diminished': intervals = [0, 3, 6]; break;
+    case 'Augmented': intervals = [0, 4, 8]; break;
+  }
+  
   let midi = intervals.map(i => (noteObj.midiOffset + i) % 12);
 
-  if (inversion === '1st') {
-    midi = [midi[1], midi[2], (midi[0])].sort((a,b) => a-b);
-  } else if (inversion === '2nd') {
-    midi = [midi[2], (midi[0]), (midi[1])].sort((a,b) => a-b);
+  if (inversion === '1st' && midi.length >= 3) {
+    midi = [...midi.slice(1), midi[0]].sort((a,b) => a-b);
+  } else if (inversion === '2nd' && midi.length >= 3) {
+    midi = [...midi.slice(2), ...midi.slice(0, 2)].sort((a,b) => a-b);
+  } else if (inversion === '3rd' && midi.length >= 4) {
+    midi = [...midi.slice(3), ...midi.slice(0, 3)].sort((a,b) => a-b);
   }
   
   return Array.from(new Set(midi)).sort((a,b) => a-b);
@@ -63,11 +75,8 @@ export function generateQuestion(settings: TrainingSettings): ChordQuestion[] {
 
   for (let i = 0; i < count; i++) {
     const root = settings.selectedRoots[Math.floor(Math.random() * settings.selectedRoots.length)];
-    const availableTypes = [];
-    if (settings.includeMajor) availableTypes.push('Major');
-    if (settings.includeMinor) availableTypes.push('Minor');
-    const type = availableTypes.length > 0 
-      ? availableTypes[Math.floor(Math.random() * availableTypes.length)] as 'Major' | 'Minor'
+    const type = settings.chordTypes.length > 0 
+      ? settings.chordTypes[Math.floor(Math.random() * settings.chordTypes.length)]
       : 'Major';
     const inv = settings.inversions.length > 0
       ? settings.inversions[Math.floor(Math.random() * settings.inversions.length)]

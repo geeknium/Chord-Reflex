@@ -18,6 +18,7 @@ export default function Training() {
   const [activeNotes, setActiveNotes] = useState<Set<number>>(new Set());
   const [midiSupported, setMidiSupported] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
+  const [currentChordIndex, setCurrentChordIndex] = useState(0);
   
   // Refs for timer
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -68,20 +69,23 @@ export default function Training() {
     if (!questions[currentIndex]) return;
     
     const currentQ = questions[currentIndex];
-    // For multiple chords, we only check if the user plays ALL required notes
-    // In this simplified logic, we check against the first chord if there are multiple
-    const targetMidi = currentQ[0].midiNotes;
+    const targetMidi = currentQ[currentChordIndex].midiNotes;
     const correct = checkChord(Array.from(activeNotes), targetMidi);
     
     if (correct && !isCorrect) {
       setIsCorrect(true);
-      // Optional: auto-advance or just visual feedback
+      
       setTimeout(() => {
-        handleNext();
-        setIsCorrect(false);
+        if (currentChordIndex < currentQ.length - 1) {
+          setCurrentChordIndex(prev => prev + 1);
+          setIsCorrect(false);
+        } else {
+          handleNext();
+          setIsCorrect(false);
+        }
       }, 500);
     }
-  }, [activeNotes, currentIndex, questions]);
+  }, [activeNotes, currentIndex, questions, currentChordIndex]);
 
   // Timer logic
   useEffect(() => {
@@ -115,6 +119,7 @@ export default function Training() {
       finishSession();
     } else {
       setCurrentIndex(prev => prev + 1);
+      setCurrentChordIndex(0);
       setTimeLeft(settings.durationSeconds * 1000);
       startTimeRef.current = Date.now();
       setIsCorrect(false);
@@ -237,25 +242,37 @@ export default function Training() {
               isPaused && "opacity-20 blur-sm pointer-events-none"
             )}
           >
-            {currentQ.map((chord, idx) => (
-              <div key={idx} className="flex flex-col items-center gap-2">
-                 {/* Chord Name */}
-                <h2 className="text-[4rem] md:text-[6rem] lg:text-[8rem] font-black leading-none tracking-tighter text-glow select-none transition-colors">
-                  {chord.displayNotes[0]}
-                  <span className="text-[0.4em] tracking-normal ml-2 font-medium text-primary uppercase">
-                    {chord.type}
-                  </span>
-                </h2>
-                
-                {/* Inversion Badge */}
-                <div className={cn(
-                  "px-4 py-1 rounded-full border text-lg md:text-xl font-medium transition-all",
-                  isCorrect ? "bg-cyan-500/10 border-cyan-500 text-cyan-400" : "bg-white/5 border-white/10 text-muted-foreground"
+            {currentQ.map((chord, idx) => {
+              const isActive = idx === currentChordIndex;
+              const isPlayed = idx < currentChordIndex;
+              
+              return (
+                <div key={idx} className={cn(
+                  "flex flex-col items-center gap-2 transition-all duration-300",
+                  !isActive && !isPlayed && "opacity-20 scale-90 blur-sm",
+                  isPlayed && "opacity-40 grayscale"
                 )}>
-                  {chord.inversion}
+                   {/* Chord Name */}
+                  <h2 className={cn(
+                    "text-[4rem] md:text-[6rem] lg:text-[8rem] font-black leading-none tracking-tighter text-glow select-none transition-colors",
+                    isActive && isCorrect ? "text-cyan-400" : "text-white"
+                  )}>
+                    {chord.displayNotes[0]}
+                    <span className="text-[0.4em] tracking-normal ml-2 font-medium text-primary uppercase">
+                      {chord.type}
+                    </span>
+                  </h2>
+                  
+                  {/* Inversion Badge */}
+                  <div className={cn(
+                    "px-4 py-1 rounded-full border text-lg md:text-xl font-medium transition-all",
+                    isActive && isCorrect ? "bg-cyan-500/10 border-cyan-500 text-cyan-400" : "bg-white/5 border-white/10 text-muted-foreground"
+                  )}>
+                    {chord.inversion}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </motion.div>
         </AnimatePresence>
         

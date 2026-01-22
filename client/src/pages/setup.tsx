@@ -4,21 +4,22 @@ import { motion } from "framer-motion";
 import { MusicCheckbox } from "@/components/ui/music-checkbox";
 import { MusicSwitch } from "@/components/ui/music-switch";
 import { MusicSlider } from "@/components/ui/music-slider";
-import { NOTES, INVERSIONS, type TrainingSettings } from "@/lib/music-logic";
+import { NOTES, INVERSIONS, type TrainingSettings, type ChordType } from "@/lib/music-logic";
 import { Play, Settings2, Music2, Clock, Hash, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Default settings
 const DEFAULT_SETTINGS: TrainingSettings = {
   selectedRoots: NOTES.map(n => n.note),
-  includeMajor: true,
-  includeMinor: true,
+  chordTypes: ['Major', 'Minor'],
   inversions: ['root'],
   questionCount: 20,
   durationSeconds: 5,
   isManualSkip: false,
   chordCount: 1,
 };
+
+const CHORD_TYPES: ChordType[] = ['Major', 'Minor', 'Dominant 7th', 'Major 7th', 'Minor 7th', 'Diminished', 'Augmented'];
 
 export default function Setup() {
   const [, setLocation] = useLocation();
@@ -27,7 +28,17 @@ export default function Setup() {
   const [settings, setSettings] = useState<TrainingSettings>(() => {
     // Try to load from localStorage
     const saved = localStorage.getItem("chord-trainer-settings");
-    return saved ? JSON.parse(saved) : DEFAULT_SETTINGS;
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // Migrate old settings
+      if (!parsed.chordTypes) {
+        parsed.chordTypes = [];
+        if (parsed.includeMajor) parsed.chordTypes.push('Major');
+        if (parsed.includeMinor) parsed.chordTypes.push('Minor');
+      }
+      return parsed;
+    }
+    return DEFAULT_SETTINGS;
   });
 
   const handleStart = () => {
@@ -36,8 +47,8 @@ export default function Setup() {
       alert("Please select at least one root note.");
       return;
     }
-    if (!settings.includeMajor && !settings.includeMinor) {
-      alert("Please select at least Major or Minor.");
+    if (settings.chordTypes.length === 0) {
+      alert("Please select at least one chord quality.");
       return;
     }
     if (settings.inversions.length === 0) {
@@ -48,6 +59,18 @@ export default function Setup() {
     // Save and navigate
     localStorage.setItem("chord-trainer-settings", JSON.stringify(settings));
     setLocation("/training");
+  };
+
+  const toggleChordType = (type: ChordType) => {
+    setSettings(prev => {
+      const exists = prev.chordTypes.includes(type);
+      return {
+        ...prev,
+        chordTypes: exists 
+          ? prev.chordTypes.filter(t => t !== type)
+          : [...prev.chordTypes, type]
+      };
+    });
   };
 
   const toggleRoot = (note: string) => {
@@ -138,11 +161,14 @@ export default function Setup() {
       }
     });
 
+    const types: ChordType[] = [];
+    if (hasMajor) types.push('Major');
+    if (hasMinor) types.push('Minor');
+
     setSettings(prev => ({
       ...prev,
       selectedRoots: Array.from(allRoots),
-      includeMajor: hasMajor,
-      includeMinor: hasMinor
+      chordTypes: types
     }));
   };
 
@@ -210,21 +236,22 @@ export default function Setup() {
                <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
                 <Settings2 className="w-4 h-4 text-primary" /> Chord Qualities
               </h3>
-              <div className="flex gap-3">
-                <label className="flex-1 flex items-center gap-2 p-3 rounded-xl bg-secondary/50 cursor-pointer hover:bg-secondary transition-colors">
-                  <MusicCheckbox 
-                    checked={settings.includeMajor} 
-                    onCheckedChange={(checked) => setSettings(s => ({ ...s, includeMajor: checked === true }))} 
-                  />
-                  <span className="font-semibold text-sm">Major</span>
-                </label>
-                <label className="flex-1 flex items-center gap-2 p-3 rounded-xl bg-secondary/50 cursor-pointer hover:bg-secondary transition-colors">
-                  <MusicCheckbox 
-                    checked={settings.includeMinor} 
-                    onCheckedChange={(checked) => setSettings(s => ({ ...s, includeMinor: checked === true }))} 
-                  />
-                  <span className="font-semibold text-sm">Minor</span>
-                </label>
+              <div className="grid grid-cols-2 gap-2">
+                {CHORD_TYPES.map((type) => (
+                  <label 
+                    key={type}
+                    className={cn(
+                      "flex items-center gap-2 p-3 rounded-xl bg-secondary/50 cursor-pointer hover:bg-secondary transition-colors",
+                      settings.chordTypes.includes(type) && "bg-primary/10 border-primary"
+                    )}
+                  >
+                    <MusicCheckbox 
+                      checked={settings.chordTypes.includes(type)} 
+                      onCheckedChange={() => toggleChordType(type)} 
+                    />
+                    <span className="font-semibold text-xs">{type}</span>
+                  </label>
+                ))}
               </div>
             </section>
           </div>
