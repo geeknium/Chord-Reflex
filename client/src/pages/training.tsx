@@ -18,24 +18,6 @@ export default function Training() {
   const [activeNotes, setActiveNotes] = useState<Set<number>>(new Set());
   const [midiSupported, setMidiSupported] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
-  const [uiScale, setUiScale] = useState(() => {
-    const saved = localStorage.getItem("chord-trainer-ui-scale");
-    return saved ? parseFloat(saved) : -1;
-  });
-  const [autoScale, setAutoScale] = useState(1);
-
-  useEffect(() => {
-    const updateAutoScale = () => {
-      const scale = Math.min(1.2, Math.max(0.6, window.innerWidth / 1280));
-      setAutoScale(scale);
-    };
-
-    updateAutoScale();
-    window.addEventListener('resize', updateAutoScale);
-    return () => window.removeEventListener('resize', updateAutoScale);
-  }, []);
-
-  const effectiveScale = uiScale === -1 ? autoScale : uiScale;
   
   // Refs for timer
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -178,11 +160,7 @@ export default function Training() {
   const progress = (currentIndex / settings.questionCount) * 100;
 
   return (
-    <div 
-      className="min-h-screen bg-background flex flex-col items-center justify-between p-6 overflow-hidden relative"
-      style={{ fontSize: `${effectiveScale * 100}%` }}
-    >
-      <div className="w-full h-full absolute inset-0 pointer-events-none" style={{ zoom: effectiveScale }} />
+    <div className="min-h-screen bg-background flex flex-col items-center justify-between p-6 overflow-hidden relative">
       
       {/* Background ambient glow */}
       <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[120px] pointer-events-none" />
