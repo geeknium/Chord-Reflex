@@ -238,9 +238,9 @@ export default function Training() {
             )}
           >
             {currentQ.map((chord, idx) => (
-              <div key={idx} className="flex flex-col items-center gap-4">
+              <div key={idx} className="flex flex-col items-center gap-2">
                  {/* Chord Name */}
-                <h2 className="text-[5rem] md:text-[8rem] lg:text-[10rem] font-black leading-none tracking-tighter text-glow select-none transition-colors">
+                <h2 className="text-[4rem] md:text-[6rem] lg:text-[8rem] font-black leading-none tracking-tighter text-glow select-none transition-colors">
                   {chord.displayNotes[0]}
                   <span className="text-[0.4em] tracking-normal ml-2 font-medium text-primary uppercase">
                     {chord.type}
@@ -249,7 +249,7 @@ export default function Training() {
                 
                 {/* Inversion Badge */}
                 <div className={cn(
-                  "px-6 py-2 rounded-full border text-xl md:text-2xl font-medium transition-all",
+                  "px-4 py-1 rounded-full border text-lg md:text-xl font-medium transition-all",
                   isCorrect ? "bg-cyan-500/10 border-cyan-500 text-cyan-400" : "bg-white/5 border-white/10 text-muted-foreground"
                 )}>
                   {chord.inversion}
@@ -292,10 +292,10 @@ export default function Training() {
         <div className="flex justify-center">
           <button
             onClick={handleNext}
-            className="group flex items-center gap-3 px-12 py-5 bg-foreground text-background text-xl font-bold rounded-full hover:scale-105 active:scale-95 transition-all shadow-xl hover:shadow-2xl hover:shadow-white/20"
+            className="group flex items-center gap-2 px-8 py-3 bg-foreground text-background text-lg font-bold rounded-full hover:scale-105 active:scale-95 transition-all shadow-xl hover:shadow-2xl hover:shadow-white/20"
           >
             <span>Next Chord</span>
-            {settings.isManualSkip ? <ArrowRight className="w-6 h-6" /> : <SkipForward className="w-6 h-6" />}
+            {settings.isManualSkip ? <ArrowRight className="w-5 h-5" /> : <SkipForward className="w-5 h-5" />}
           </button>
         </div>
       </div>

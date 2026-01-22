@@ -147,35 +147,35 @@ export default function Setup() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-4 md:p-8 pb-32">
-      <div className="max-w-4xl mx-auto space-y-12">
+    <div className="min-h-screen bg-background text-foreground p-4 md:p-6 pb-24">
+      <div className="max-w-4xl mx-auto space-y-6">
         
         {/* Header */}
-        <header className="text-center space-y-4">
+        <header className="text-center space-y-2">
           <motion.div 
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="inline-flex items-center justify-center p-4 rounded-full bg-primary/10 mb-4"
+            className="inline-flex items-center justify-center p-3 rounded-full bg-primary/10 mb-2"
           >
-            <Music2 className="w-12 h-12 text-primary" />
+            <Music2 className="w-8 h-8 text-primary" />
           </motion.div>
-          <h1 className="text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60">
+          <h1 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60">
             Chord Reflex
           </h1>
-          <p className="text-muted-foreground text-lg max-w-lg mx-auto">
+          <p className="text-muted-foreground text-sm max-w-lg mx-auto">
             Configure your training session. Master your voicings with timed drills.
           </p>
         </header>
 
         {/* Main Config Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           
           {/* Left Column: Notes & Types */}
-          <div className="space-y-8">
-            <section className="glass-panel p-6 rounded-3xl">
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-bold flex items-center gap-2">
-                  <Music2 className="w-5 h-5 text-primary" /> Root Notes
+          <div className="space-y-4">
+            <section className="glass-panel p-4 rounded-2xl">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-bold flex items-center gap-2">
+                  <Music2 className="w-4 h-4 text-primary" /> Root Notes
                 </h3>
                 <div className="flex gap-2 text-xs font-medium">
                   <button onClick={selectAllRoots} className="px-3 py-1 hover:bg-white/10 rounded-full transition-colors">All</button>
@@ -183,14 +183,14 @@ export default function Setup() {
                 </div>
               </div>
               
-              <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-4 gap-2">
                 {NOTES.map((n) => (
                   <label 
                     key={n.note}
                     className={cn(
-                      "flex flex-col items-center justify-center p-3 rounded-xl border-2 cursor-pointer transition-all duration-200",
+                      "flex flex-col items-center justify-center p-2 rounded-lg border-2 cursor-pointer transition-all duration-200",
                       settings.selectedRoots.includes(n.note)
-                        ? "border-primary bg-primary/10 text-primary-foreground shadow-[0_0_15px_-3px_rgba(139,92,246,0.3)]"
+                        ? "border-primary bg-primary/10 text-primary-foreground"
                         : "border-transparent bg-secondary hover:bg-secondary/80 text-muted-foreground"
                     )}
                   >
@@ -200,47 +200,47 @@ export default function Setup() {
                       checked={settings.selectedRoots.includes(n.note)}
                       onChange={() => toggleRoot(n.note)}
                     />
-                    <span className="font-bold font-display text-lg">{n.note}</span>
+                    <span className="font-bold font-display text-sm">{n.note}</span>
                   </label>
                 ))}
               </div>
             </section>
 
-            <section className="glass-panel p-6 rounded-3xl">
-               <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-                <Settings2 className="w-5 h-5 text-primary" /> Chord Qualities
+            <section className="glass-panel p-4 rounded-2xl">
+               <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+                <Settings2 className="w-4 h-4 text-primary" /> Chord Qualities
               </h3>
-              <div className="flex gap-4">
-                <label className="flex-1 flex items-center gap-3 p-4 rounded-xl bg-secondary/50 cursor-pointer hover:bg-secondary transition-colors">
+              <div className="flex gap-3">
+                <label className="flex-1 flex items-center gap-2 p-3 rounded-xl bg-secondary/50 cursor-pointer hover:bg-secondary transition-colors">
                   <MusicCheckbox 
                     checked={settings.includeMajor} 
                     onCheckedChange={(checked) => setSettings(s => ({ ...s, includeMajor: checked === true }))} 
                   />
-                  <span className="font-semibold">Major</span>
+                  <span className="font-semibold text-sm">Major</span>
                 </label>
-                <label className="flex-1 flex items-center gap-3 p-4 rounded-xl bg-secondary/50 cursor-pointer hover:bg-secondary transition-colors">
+                <label className="flex-1 flex items-center gap-2 p-3 rounded-xl bg-secondary/50 cursor-pointer hover:bg-secondary transition-colors">
                   <MusicCheckbox 
                     checked={settings.includeMinor} 
                     onCheckedChange={(checked) => setSettings(s => ({ ...s, includeMinor: checked === true }))} 
                   />
-                  <span className="font-semibold">Minor</span>
+                  <span className="font-semibold text-sm">Minor</span>
                 </label>
               </div>
             </section>
           </div>
 
           {/* Right Column: Inversions & Settings */}
-          <div className="space-y-8">
-            <section className="glass-panel p-6 rounded-3xl">
-              <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-                <Settings2 className="w-5 h-5 text-primary" /> Inversions
+          <div className="space-y-4">
+            <section className="glass-panel p-4 rounded-2xl">
+              <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+                <Settings2 className="w-4 h-4 text-primary" /> Inversions
               </h3>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 {INVERSIONS.map((inv) => (
                   <label 
                     key={inv.id}
                     className={cn(
-                      "flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all duration-200",
+                      "flex items-center gap-2 p-3 rounded-xl border-2 cursor-pointer transition-all duration-200",
                       settings.inversions.includes(inv.id)
                         ? "border-primary bg-primary/5 text-foreground"
                         : "border-transparent bg-secondary/50 text-muted-foreground hover:bg-secondary"
@@ -253,24 +253,24 @@ export default function Setup() {
                       onChange={() => toggleInversion(inv.id)}
                     />
                     <div className={cn(
-                      "w-4 h-4 rounded-full border-2 flex items-center justify-center",
+                      "w-3 h-3 rounded-full border-2 flex items-center justify-center",
                       settings.inversions.includes(inv.id) ? "border-primary bg-primary" : "border-muted-foreground"
                     )}>
-                       {settings.inversions.includes(inv.id) && <CheckCircle2 className="w-3 h-3 text-black" />}
+                       {settings.inversions.includes(inv.id) && <CheckCircle2 className="w-2 h-2 text-black" />}
                     </div>
-                    <span className="font-semibold text-sm">{inv.label}</span>
+                    <span className="font-semibold text-xs">{inv.label}</span>
                   </label>
                 ))}
               </div>
             </section>
 
-            <section className="glass-panel p-6 rounded-3xl space-y-6">
-              <div className="space-y-4">
+            <section className="glass-panel p-4 rounded-2xl space-y-4">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="font-semibold flex items-center gap-2">
-                    <Hash className="w-4 h-4 text-primary" /> Question Count
+                  <label className="font-semibold text-sm flex items-center gap-2">
+                    <Hash className="w-3 h-3 text-primary" /> Question Count
                   </label>
-                  <span className="text-primary font-mono bg-primary/10 px-2 py-1 rounded text-sm">{settings.questionCount}</span>
+                  <span className="text-primary font-mono bg-primary/10 px-2 py-0.5 rounded text-xs">{settings.questionCount}</span>
                 </div>
                 <MusicSlider 
                   value={[settings.questionCount]} 
@@ -281,12 +281,12 @@ export default function Setup() {
                 />
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="font-semibold flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-primary" /> Timer Duration
+                  <label className="font-semibold text-sm flex items-center gap-2">
+                    <Clock className="w-3 h-3 text-primary" /> Timer Duration
                   </label>
-                  <span className="text-primary font-mono bg-primary/10 px-2 py-1 rounded text-sm">
+                  <span className="text-primary font-mono bg-primary/10 px-2 py-0.5 rounded text-xs">
                     {settings.isManualSkip ? "Manual" : `${settings.durationSeconds}s`}
                   </span>
                 </div>
@@ -301,12 +301,12 @@ export default function Setup() {
                 />
               </div>
 
-               <div className="space-y-4 pt-2">
+               <div className="space-y-2 pt-1">
                 <div className="flex items-center justify-between">
-                  <label className="font-semibold flex items-center gap-2">
-                    <Music2 className="w-4 h-4 text-primary" /> Chords per Question
+                  <label className="font-semibold text-sm flex items-center gap-2">
+                    <Music2 className="w-3 h-3 text-primary" /> Chords per Question
                   </label>
-                  <span className="text-primary font-mono bg-primary/10 px-2 py-1 rounded text-sm">
+                  <span className="text-primary font-mono bg-primary/10 px-2 py-0.5 rounded text-xs">
                     {settings.chordCount}
                   </span>
                 </div>
@@ -316,9 +316,9 @@ export default function Setup() {
                       key={num}
                       onClick={() => setSettings(s => ({ ...s, chordCount: num }))}
                       className={cn(
-                        "flex-1 py-2 rounded-lg font-bold transition-all",
+                        "flex-1 py-1 rounded-lg font-bold text-sm transition-all",
                         settings.chordCount === num 
-                          ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" 
+                          ? "bg-primary text-primary-foreground" 
                           : "bg-secondary hover:bg-secondary/80 text-muted-foreground"
                       )}
                     >
@@ -328,8 +328,8 @@ export default function Setup() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-white/5">
-                <span className="font-semibold text-sm">Manual Advance Only</span>
+              <div className="flex items-center justify-between pt-2 border-t border-white/5">
+                <span className="font-semibold text-xs">Manual Advance Only</span>
                 <MusicSwitch 
                   checked={settings.isManualSkip}
                   onCheckedChange={(checked) => setSettings(s => ({ ...s, isManualSkip: checked }))}
@@ -340,13 +340,13 @@ export default function Setup() {
         </div>
 
         {/* Presets Section */}
-        <section className="glass-panel p-6 rounded-3xl">
-          <h3 className="text-xl font-bold mb-6 flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-primary" /> Training Presets (check any, then click Apply)
+        <section className="glass-panel p-4 rounded-2xl">
+          <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-primary" /> Training Presets
           </h3>
-          <div className="space-y-3 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
             {PRESETS.map(preset => (
-              <label key={preset.id} className="flex items-center gap-3 p-3 rounded-xl bg-secondary/30 hover:bg-secondary/50 cursor-pointer transition-colors">
+              <label key={preset.id} className="flex items-center gap-2 p-2 rounded-xl bg-secondary/30 hover:bg-secondary/50 cursor-pointer transition-colors">
                 <MusicCheckbox 
                   checked={selectedPresets.includes(preset.id)}
                   onCheckedChange={(checked) => {
@@ -355,27 +355,27 @@ export default function Setup() {
                     );
                   }}
                 />
-                <span className="text-sm font-medium">{preset.label}</span>
+                <span className="text-xs font-medium">{preset.label}</span>
               </label>
             ))}
           </div>
           <button 
             onClick={applyPresets}
             disabled={selectedPresets.length === 0}
-            className="w-full py-3 bg-secondary hover:bg-secondary/80 disabled:opacity-50 rounded-xl font-bold transition-all"
+            className="w-full py-2 bg-secondary hover:bg-secondary/80 disabled:opacity-50 rounded-xl font-bold text-sm transition-all"
           >
             Apply Presets
           </button>
         </section>
 
         {/* Start Button */}
-        <div className="fixed bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-background via-background to-transparent pointer-events-none flex justify-center">
+        <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-background via-background to-transparent pointer-events-none flex justify-center">
           <button
             onClick={handleStart}
-            className="pointer-events-auto group relative inline-flex items-center gap-3 px-8 py-4 bg-primary text-primary-foreground text-xl font-bold rounded-full shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/50 hover:-translate-y-1 transition-all duration-300"
+            className="pointer-events-auto group relative inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground text-lg font-bold rounded-full shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/50 hover:-translate-y-1 transition-all duration-300"
           >
             <span className="relative z-10">Start Training</span>
-            <Play className="w-6 h-6 fill-current relative z-10" />
+            <Play className="w-5 h-5 fill-current relative z-10" />
             <div className="absolute inset-0 rounded-full bg-white/20 blur-lg group-hover:blur-xl transition-all opacity-0 group-hover:opacity-100" />
           </button>
         </div>
