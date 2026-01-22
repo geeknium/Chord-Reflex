@@ -32,12 +32,34 @@ export default function Setup() {
 
   const [uiScale, setUiScale] = useState(() => {
     const saved = localStorage.getItem("chord-trainer-ui-scale");
-    return saved ? parseFloat(saved) : 1;
+    return saved ? parseFloat(saved) : -1; // -1 indicates auto-scaling
   });
+
+  const [autoScale, setAutoScale] = useState(1);
+
+  useEffect(() => {
+    const updateAutoScale = () => {
+      // Base width of 1280px for scale 1
+      const scale = Math.min(1.2, Math.max(0.6, window.innerWidth / 1280));
+      setAutoScale(scale);
+    };
+
+    updateAutoScale();
+    window.addEventListener('resize', updateAutoScale);
+    return () => window.removeEventListener('resize', updateAutoScale);
+  }, []);
+
+  const effectiveScale = uiScale === -1 ? autoScale : uiScale;
 
   const handleUiScaleChange = (val: number) => {
     setUiScale(val);
     localStorage.setItem("chord-trainer-ui-scale", val.toString());
+  };
+
+  const toggleAutoScale = () => {
+    const newValue = uiScale === -1 ? 1 : -1;
+    setUiScale(newValue);
+    localStorage.setItem("chord-trainer-ui-scale", newValue.toString());
   };
 
   const handleStart = () => {
@@ -159,12 +181,12 @@ export default function Setup() {
   return (
     <div 
       className="min-h-screen bg-background text-foreground p-4 md:p-6 pb-32 overflow-y-auto overflow-x-hidden"
-      style={{ fontSize: `${uiScale * 100}%` }}
+      style={{ fontSize: `${effectiveScale * 100}%` }}
     >
       <div 
         className="max-w-4xl mx-auto space-y-6" 
         style={{ 
-          zoom: uiScale
+          zoom: effectiveScale
         }}
       >
         
@@ -186,15 +208,27 @@ export default function Setup() {
           <div className="flex flex-col items-center gap-2 max-w-xs mx-auto pt-2">
             <div className="flex items-center justify-between w-full text-xs font-medium">
               <span>UI Scale</span>
-              <span className="text-primary">{Math.round(uiScale * 100)}%</span>
+              <div className="flex items-center gap-2">
+                {uiScale === -1 && <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded uppercase tracking-wider">Auto</span>}
+                <span className="text-primary">{Math.round(effectiveScale * 100)}%</span>
+              </div>
             </div>
             <MusicSlider 
-              value={[uiScale]} 
+              value={[effectiveScale]} 
               min={0.5} 
               max={1.5} 
               step={0.05} 
               onValueChange={([val]) => handleUiScaleChange(val)}
             />
+            <button 
+              onClick={toggleAutoScale}
+              className={cn(
+                "text-[10px] uppercase tracking-widest font-bold px-3 py-1 rounded-full transition-all",
+                uiScale === -1 ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:bg-secondary/80"
+              )}
+            >
+              {uiScale === -1 ? "Disable Auto-Scale" : "Enable Auto-Scale"}
+            </button>
           </div>
         </header>
 
