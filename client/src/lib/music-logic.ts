@@ -56,17 +56,18 @@ export function getChordMidiNotes(rootNote: string, type: ChordType, inversion: 
     case 'Augmented': intervals = [0, 4, 8]; break;
   }
   
-  let midi = intervals.map(i => (noteObj.midiOffset + i) % 12);
+  // Use absolute MIDI notes starting from Middle C (60)
+  let midi = intervals.map(i => 60 + noteObj.midiOffset + i);
 
   if (inversion === '1st' && midi.length >= 3) {
-    midi = [...midi.slice(1), midi[0]].sort((a,b) => a-b);
+    midi = [midi[1], midi[2], ...midi.slice(3), midi[0] + 12];
   } else if (inversion === '2nd' && midi.length >= 3) {
-    midi = [...midi.slice(2), ...midi.slice(0, 2)].sort((a,b) => a-b);
+    midi = [midi[2], ...midi.slice(3), midi[0] + 12, midi[1] + 12];
   } else if (inversion === '3rd' && midi.length >= 4) {
-    midi = [...midi.slice(3), ...midi.slice(0, 3)].sort((a,b) => a-b);
+    midi = [midi[3], midi[0] + 12, midi[1] + 12, midi[2] + 12];
   }
   
-  return Array.from(new Set(midi)).sort((a,b) => a-b);
+  return midi.sort((a,b) => a-b);
 }
 
 export function generateQuestion(settings: TrainingSettings): ChordQuestion[] {
@@ -99,12 +100,23 @@ export function generateQuestion(settings: TrainingSettings): ChordQuestion[] {
 export function checkChord(playedMidi: number[], targetMidi: number[]): boolean {
   if (playedMidi.length === 0) return false;
   
-  // Normalize played notes to single octave
-  const normalizedPlayed = Array.from(new Set(playedMidi.map(m => m % 12))).sort((a,b) => a-b);
-  const normalizedTarget = Array.from(new Set(targetMidi.map(m => m % 12))).sort((a,b) => a-b);
+  const sortedPlayed = [...playedMidi].sort((a, b) => a - b);
+  const sortedTarget = [...targetMidi].sort((a, b) => a - b);
 
-  if (normalizedPlayed.length !== normalizedTarget.length) return false;
-  return normalizedPlayed.every((n, i) => n === normalizedTarget[i]);
+  if (sortedPlayed.length !== sortedTarget.length) return false;
+
+  // Normalize structure: relative distance from the lowest note
+  const basePlayed = sortedPlayed[0];
+  const baseTarget = sortedTarget[0];
+
+  const relativePlayed = sortedPlayed.map(n => n - basePlayed);
+  const relativeTarget = sortedTarget.map(n => n - baseTarget);
+
+  const structureMatches = relativePlayed.every((n, i) => n === relativeTarget[i]);
+  if (!structureMatches) return false;
+
+  // The bottom note must be the correct pitch class
+  return (sortedPlayed[0] % 12) === (sortedTarget[0] % 12);
 }
 
 export function identifyChord(midiNotes: number[]): string {
