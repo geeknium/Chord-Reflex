@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, Pause, X, SkipForward, ArrowRight, Keyboard, Music } from "lucide-react";
 import { generateQuestion, checkChord, identifyChord, type TrainingSettings, type ChordQuestion } from "@/lib/music-logic";
+import { recordAttempt, recordSession } from "@/lib/stats-storage";
 import { cn } from "@/lib/utils";
 import confetti from "canvas-confetti";
 
@@ -73,14 +74,22 @@ export default function Training() {
     if (!questions[currentIndex]) return;
     
     const currentQ = questions[currentIndex];
-    const targetMidi = currentQ[currentChordIndex].midiNotes;
+    const chord = currentQ[currentChordIndex];
+    const targetMidi = chord.midiNotes;
     
-    // Simple mistake detection: if user is playing notes but they aren't correct
     if (activeNotes.size >= targetMidi.length) {
       const correct = checkChord(Array.from(activeNotes), targetMidi);
       if (correct && !isCorrect) {
         setIsCorrect(true);
         setTotalChordsPlayed(prev => prev + 1);
+        
+        recordAttempt({
+          root: chord.root,
+          type: chord.type,
+          inversion: chord.inversion,
+          correct: true,
+          timestamp: Date.now()
+        });
         
         setTimeout(() => {
           if (currentChordIndex < currentQ.length - 1) {
@@ -92,9 +101,15 @@ export default function Training() {
           }
         }, 500);
       } else if (!correct && !isCorrect) {
-        // Only count a mistake if they aren't playing the correct chord
-        // and have enough notes down to suggest an attempt
         setMistakes(prev => prev + 1);
+        
+        recordAttempt({
+          root: chord.root,
+          type: chord.type,
+          inversion: chord.inversion,
+          correct: false,
+          timestamp: Date.now()
+        });
       }
     }
   }, [activeNotes, currentIndex, questions, currentChordIndex]);
@@ -141,14 +156,25 @@ export default function Training() {
   const finishSession = () => {
     const sessionTime = Math.floor((Date.now() - sessionStartTimeRef.current) / 1000);
     const totalPossibleChords = questions.reduce((acc, q) => acc + q.length, 0);
+    const correctChords = totalPossibleChords;
+    const accuracy = Math.max(0, Math.round((correctChords / (correctChords + mistakes)) * 100));
     
-    // Store stats for summary
+    // Store stats for summary page
     localStorage.setItem("chord-trainer-last-session", JSON.stringify({
       time: sessionTime,
       mistakes: mistakes,
       totalChords: totalPossibleChords,
-      accuracy: Math.max(0, Math.round(((totalPossibleChords) / (totalPossibleChords + mistakes)) * 100))
+      accuracy: accuracy
     }));
+
+    // Record session to persistent stats
+    recordSession({
+      date: Date.now(),
+      totalChords: totalPossibleChords,
+      correctChords: correctChords,
+      accuracy: accuracy,
+      timeSeconds: sessionTime
+    });
 
     confetti({
       particleCount: 100,

@@ -5,7 +5,7 @@ import { MusicCheckbox } from "@/components/ui/music-checkbox";
 import { MusicSwitch } from "@/components/ui/music-switch";
 import { MusicSlider } from "@/components/ui/music-slider";
 import { NOTES, INVERSIONS, type TrainingSettings, type ChordType } from "@/lib/music-logic";
-import { Play, Settings2, Music2, Clock, Hash, CheckCircle2 } from "lucide-react";
+import { Play, Settings2, Music2, Clock, Hash, CheckCircle2, BarChart3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Default settings
@@ -177,7 +177,15 @@ export default function Setup() {
       <div className="max-w-4xl mx-auto space-y-6">
         
         {/* Header */}
-        <header className="text-center space-y-2">
+        <header className="text-center space-y-2 relative">
+          <button
+            onClick={() => setLocation("/stats")}
+            className="absolute right-0 top-0 p-2 rounded-full bg-secondary/50 hover:bg-secondary transition-colors"
+            data-testid="button-stats"
+            title="View Stats"
+          >
+            <BarChart3 className="w-5 h-5" />
+          </button>
           <motion.div 
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
