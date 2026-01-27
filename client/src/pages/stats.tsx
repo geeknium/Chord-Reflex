@@ -28,7 +28,7 @@ export default function Stats() {
   
   const totalStats = getTotalStats();
   const recentSessions = getRecentSessions(20);
-  const weakChords = getWeakChords(3);
+  const weakChords = getWeakChords(3, 70);
 
   const handleExport = () => {
     const data = exportStats();
@@ -175,12 +175,12 @@ export default function Stats() {
               ))}
             </div>
             
-            {weakChords.filter(c => c.accuracy < 70).length > 0 && (
+            {weakChords.length > 0 && (
               <button
                 onClick={() => {
-                  const weakRoots = Array.from(new Set(weakChords.filter(c => c.accuracy < 70).map(c => c.root)));
-                  const weakTypes = Array.from(new Set(weakChords.filter(c => c.accuracy < 70).map(c => c.type)));
-                  const weakInversions = Array.from(new Set(weakChords.filter(c => c.accuracy < 70).map(c => c.inversion)));
+                  const weakRoots = Array.from(new Set(weakChords.map(c => c.root)));
+                  const weakTypes = Array.from(new Set(weakChords.map(c => c.type)));
+                  const weakInversions = Array.from(new Set(weakChords.map(c => c.inversion)));
                   
                   const settings = {
                     selectedRoots: weakRoots,

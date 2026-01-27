@@ -89,7 +89,7 @@ export interface WeakChord {
   accuracy: number;
 }
 
-export function getWeakChords(minAttempts: number = 5): WeakChord[] {
+export function getWeakChords(minAttempts: number = 5, maxAccuracy: number = 70): WeakChord[] {
   const stats = loadStats();
   const chordMap = new Map<string, { attempts: number; correct: number }>();
 
@@ -106,14 +106,16 @@ export function getWeakChords(minAttempts: number = 5): WeakChord[] {
     if (data.attempts >= minAttempts) {
       const [root, type, inversion] = key.split("|");
       const accuracy = Math.round((data.correct / data.attempts) * 100);
-      weakChords.push({
-        root,
-        type: type as ChordType,
-        inversion,
-        attempts: data.attempts,
-        correct: data.correct,
-        accuracy,
-      });
+      if (accuracy <= maxAccuracy) {
+        weakChords.push({
+          root,
+          type: type as ChordType,
+          inversion,
+          attempts: data.attempts,
+          correct: data.correct,
+          accuracy,
+        });
+      }
     }
   }
 

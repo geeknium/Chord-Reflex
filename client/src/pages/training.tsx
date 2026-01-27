@@ -22,6 +22,7 @@ export default function Training() {
   const [currentChordIndex, setCurrentChordIndex] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [totalChordsPlayed, setTotalChordsPlayed] = useState(0);
+  const [mistakeRecordedForChord, setMistakeRecordedForChord] = useState(false);
   
   // Refs for timer
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -82,6 +83,7 @@ export default function Training() {
       if (correct && !isCorrect) {
         setIsCorrect(true);
         setTotalChordsPlayed(prev => prev + 1);
+        setMistakeRecordedForChord(false);
         
         recordAttempt({
           root: chord.root,
@@ -95,13 +97,16 @@ export default function Training() {
           if (currentChordIndex < currentQ.length - 1) {
             setCurrentChordIndex(prev => prev + 1);
             setIsCorrect(false);
+            setMistakeRecordedForChord(false);
           } else {
             handleNext();
             setIsCorrect(false);
+            setMistakeRecordedForChord(false);
           }
         }, 500);
-      } else if (!correct && !isCorrect) {
+      } else if (!correct && !isCorrect && !mistakeRecordedForChord) {
         setMistakes(prev => prev + 1);
+        setMistakeRecordedForChord(true);
         
         recordAttempt({
           root: chord.root,
@@ -112,7 +117,7 @@ export default function Training() {
         });
       }
     }
-  }, [activeNotes, currentIndex, questions, currentChordIndex]);
+  }, [activeNotes, currentIndex, questions, currentChordIndex, mistakeRecordedForChord]);
 
   // Timer logic
   useEffect(() => {
@@ -156,8 +161,8 @@ export default function Training() {
   const finishSession = () => {
     const sessionTime = Math.floor((Date.now() - sessionStartTimeRef.current) / 1000);
     const totalPossibleChords = questions.reduce((acc, q) => acc + q.length, 0);
-    const correctChords = totalPossibleChords;
-    const accuracy = Math.max(0, Math.round((correctChords / (correctChords + mistakes)) * 100));
+    const totalAttempts = totalPossibleChords + mistakes;
+    const accuracy = totalAttempts > 0 ? Math.max(0, Math.round((totalPossibleChords / totalAttempts) * 100)) : 100;
     
     // Store stats for summary page
     localStorage.setItem("chord-trainer-last-session", JSON.stringify({
@@ -170,8 +175,8 @@ export default function Training() {
     // Record session to persistent stats
     recordSession({
       date: Date.now(),
-      totalChords: totalPossibleChords,
-      correctChords: correctChords,
+      totalChords: totalAttempts,
+      correctChords: totalPossibleChords,
       accuracy: accuracy,
       timeSeconds: sessionTime
     });
