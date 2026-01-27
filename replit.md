@@ -27,8 +27,17 @@ Preferred communication style: Simple, everyday language.
 ### Data Flow
 1. Setup page stores training settings in localStorage
 2. Training page reads settings, generates random chord questions client-side
-3. On session completion, Summary page posts session stats to backend
-4. Backend persists session to PostgreSQL via Drizzle
+3. Training page tracks individual chord attempts (correct/wrong) to localStorage stats
+4. On session completion, Summary page shows results; session data is saved to stats
+5. Stats page displays progress graph, weak chords (<70% accuracy), and allows import/export
+
+### Stats System
+- **Storage**: localStorage-based (`chord-trainer-stats` key)
+- **Attempt Tracking**: Records each chord attempt with root, type, inversion, correct/wrong, timestamp
+- **Session Records**: Stores date, total chords, correct chords, accuracy, time per session
+- **Weak Chord Detection**: Identifies chords with <70% accuracy (min 3 attempts)
+- **Import/Export**: JSON format for data portability
+- **Train Weak Chords**: Auto-configures settings to focus on problem areas
 
 ### Key Design Patterns
 - **Shared Schema**: Database schema and API contracts defined in /shared, imported by both client and server
