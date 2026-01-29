@@ -4,6 +4,15 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Play, Pause, X, SkipForward, ArrowRight, Keyboard, Music } from "lucide-react";
 import { generateQuestion, checkChord, identifyChord, type TrainingSettings, type ChordQuestion } from "@/lib/music-logic";
 import { recordAttempt, recordSession } from "@/lib/stats-storage";
+
+function isSameQuestion(q1: ChordQuestion[], q2: ChordQuestion[]) {
+  if (q1.length !== q2.length) return false;
+  return q1.every((chord, i) => 
+    chord.root === q2[i].root && 
+    chord.type === q2[i].type && 
+    chord.inversion === q2[i].inversion
+  );
+}
 import { cn } from "@/lib/utils";
 import confetti from "canvas-confetti";
 
@@ -42,9 +51,24 @@ export default function Training() {
     const parsed: TrainingSettings = JSON.parse(saved);
     setSettings(parsed);
     
-    const newQuestions = Array.from({ length: parsed.questionCount }).map(() => 
-      generateQuestion(parsed)
-    );
+    const newQuestions: ChordQuestion[][] = [];
+    let lastQuestion: ChordQuestion[] | null = null;
+    
+    for (let i = 0; i < parsed.questionCount; i++) {
+      let nextQ = generateQuestion(parsed);
+      
+      // Prevent consecutive identical questions
+      if (lastQuestion) {
+        let attempts = 0;
+        while (attempts < 10 && isSameQuestion(nextQ, lastQuestion)) {
+          nextQ = generateQuestion(parsed);
+          attempts++;
+        }
+      }
+      
+      newQuestions.push(nextQ);
+      lastQuestion = nextQ;
+    }
     setQuestions(newQuestions);
     setTimeLeft(parsed.durationSeconds * 1000);
 
