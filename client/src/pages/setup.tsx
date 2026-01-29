@@ -145,32 +145,35 @@ export default function Setup() {
 
   const [selectedPresets, setSelectedPresets] = useState<number[]>([]);
 
-  const applyPresets = () => {
-    if (selectedPresets.length === 0) return;
-
+  // Automatically apply presets when they change
+  useEffect(() => {
     const allRoots = new Set<string>();
     let hasMajor = false;
     let hasMinor = false;
+    let hasPresets = false;
 
     selectedPresets.forEach(pid => {
       const preset = PRESETS.find(p => p.id === pid);
       if (preset) {
+        hasPresets = true;
         preset.roots.forEach(r => allRoots.add(r));
         if (preset.major.length > 0) hasMajor = true;
         if (preset.minor.length > 0) hasMinor = true;
       }
     });
 
-    const types: ChordType[] = [];
-    if (hasMajor) types.push('Major');
-    if (hasMinor) types.push('Minor');
+    if (hasPresets) {
+      const types: ChordType[] = [];
+      if (hasMajor) types.push('Major');
+      if (hasMinor) types.push('Minor');
 
-    setSettings(prev => ({
-      ...prev,
-      selectedRoots: Array.from(allRoots),
-      chordTypes: types
-    }));
-  };
+      setSettings(prev => ({
+        ...prev,
+        selectedRoots: Array.from(allRoots),
+        chordTypes: types
+      }));
+    }
+  }, [selectedPresets]);
 
   return (
     <div className="min-h-screen bg-background text-foreground p-4 md:p-6 pb-32 overflow-y-auto overflow-x-hidden">
@@ -394,13 +397,6 @@ export default function Setup() {
               </label>
             ))}
           </div>
-          <button 
-            onClick={applyPresets}
-            disabled={selectedPresets.length === 0}
-            className="w-full py-2 bg-secondary hover:bg-secondary/80 disabled:opacity-50 rounded-xl font-bold text-sm transition-all"
-          >
-            Apply Presets
-          </button>
         </section>
 
         {/* Start Button */}
