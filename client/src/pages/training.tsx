@@ -122,7 +122,7 @@ export default function Training() {
         });
 
         // Auto-skip logic
-        if (settings.skipOnMistakes && settings.skipOnMistakes > 0 && newMistakesPerChord >= settings.skipOnMistakes) {
+        if (settings?.skipOnMistakes && settings.skipOnMistakes > 0 && newMistakesPerChord >= settings.skipOnMistakes) {
           setTimeout(() => {
             if (currentChordIndex < currentQ.length - 1) {
               setCurrentChordIndex(prev => prev + 1);

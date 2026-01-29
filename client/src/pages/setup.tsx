@@ -5,7 +5,7 @@ import { MusicCheckbox } from "@/components/ui/music-checkbox";
 import { MusicSwitch } from "@/components/ui/music-switch";
 import { MusicSlider } from "@/components/ui/music-slider";
 import { NOTES, INVERSIONS, type TrainingSettings, type ChordType } from "@/lib/music-logic";
-import { Play, Settings2, Music2, Clock, Hash, CheckCircle2, BarChart3 } from "lucide-react";
+import { Play, Settings2, Music2, Clock, Hash, CheckCircle2, BarChart3, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Default settings
