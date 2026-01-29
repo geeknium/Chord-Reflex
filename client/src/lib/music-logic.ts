@@ -40,6 +40,7 @@ export interface TrainingSettings {
   durationSeconds: number;
   isManualSkip: boolean;
   chordCount: number; // 1, 2, or 3
+  skipOnMistakes?: number; // 0 or undefined means disabled
 }
 
 export function getChordMidiNotes(rootNote: string, type: ChordType, inversion: string): number[] {

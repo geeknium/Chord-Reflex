@@ -21,6 +21,7 @@ export default function Training() {
   const [isCorrect, setIsCorrect] = useState(false);
   const [currentChordIndex, setCurrentChordIndex] = useState(0);
   const [mistakes, setMistakes] = useState(0);
+  const [mistakesPerChord, setMistakesPerChord] = useState(0);
   const [totalChordsPlayed, setTotalChordsPlayed] = useState(0);
   const [mistakeRecordedForChord, setMistakeRecordedForChord] = useState(false);
   
@@ -96,16 +97,20 @@ export default function Training() {
         setTimeout(() => {
           if (currentChordIndex < currentQ.length - 1) {
             setCurrentChordIndex(prev => prev + 1);
+            setMistakesPerChord(0);
             setIsCorrect(false);
             setMistakeRecordedForChord(false);
           } else {
             handleNext();
+            setMistakesPerChord(0);
             setIsCorrect(false);
             setMistakeRecordedForChord(false);
           }
         }, 500);
       } else if (!correct && !isCorrect && !mistakeRecordedForChord) {
         setMistakes(prev => prev + 1);
+        const newMistakesPerChord = mistakesPerChord + 1;
+        setMistakesPerChord(newMistakesPerChord);
         setMistakeRecordedForChord(true);
         
         recordAttempt({
@@ -115,6 +120,21 @@ export default function Training() {
           correct: false,
           timestamp: Date.now()
         });
+
+        // Auto-skip logic
+        if (settings.skipOnMistakes && settings.skipOnMistakes > 0 && newMistakesPerChord >= settings.skipOnMistakes) {
+          setTimeout(() => {
+            if (currentChordIndex < currentQ.length - 1) {
+              setCurrentChordIndex(prev => prev + 1);
+              setMistakesPerChord(0);
+              setMistakeRecordedForChord(false);
+            } else {
+              handleNext();
+              setMistakesPerChord(0);
+              setMistakeRecordedForChord(false);
+            }
+          }, 800);
+        }
       }
     }
   }, [activeNotes, currentIndex, questions, currentChordIndex, mistakeRecordedForChord]);

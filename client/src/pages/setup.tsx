@@ -17,6 +17,7 @@ const DEFAULT_SETTINGS: TrainingSettings = {
   durationSeconds: 5,
   isManualSkip: false,
   chordCount: 1,
+  skipOnMistakes: 0,
 };
 
 const CHORD_TYPES: ChordType[] = ['Major', 'Minor', 'Dominant 7th', 'Major 7th', 'Minor 7th', 'Diminished', 'Augmented'];
@@ -371,6 +372,24 @@ export default function Setup() {
                 <MusicSwitch 
                   checked={settings.isManualSkip}
                   onCheckedChange={(checked) => setSettings(s => ({ ...s, isManualSkip: checked }))}
+                />
+              </div>
+
+              <div className="space-y-2 pt-2 border-t border-white/5">
+                <div className="flex items-center justify-between">
+                  <label className="font-semibold text-sm flex items-center gap-2">
+                    <X className="w-3 h-3 text-destructive" /> Skip on Mistakes
+                  </label>
+                  <span className="text-destructive font-mono bg-destructive/10 px-2 py-0.5 rounded text-xs">
+                    {settings.skipOnMistakes === 0 ? "Off" : `${settings.skipOnMistakes} ${settings.skipOnMistakes === 1 ? "mistake" : "mistakes"}`}
+                  </span>
+                </div>
+                <MusicSlider 
+                  value={[settings.skipOnMistakes || 0]} 
+                  max={5} 
+                  min={0} 
+                  step={1} 
+                  onValueChange={([val]) => setSettings(s => ({ ...s, skipOnMistakes: val }))} 
                 />
               </div>
             </section>
